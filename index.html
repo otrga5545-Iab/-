@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D ASCII Flower</title>
+<style>
+  body {
+    background: #050505;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  pre {
+    font-family: monospace;
+    font-size: 9px;
+    line-height: 9px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<pre id="f"></pre>
+<script>
+const p = document.getElementById('f');
+let A = 0;
+const c = ".,-~:;=!*#$@";
+function draw() {
+  const w = 52, h = 30;
+  const zb = new Array(w * h).fill(0);
+  const out = new Array(w * h).fill(' ');
+  const col = new Array(w * h).fill('');
+  for (let t = 0; t < 360; t += 5) {
+    for (let ph = 0; ph < 180; ph += 5) {
+      const tr = t * Math.PI / 180, phr = ph * Math.PI / 180;
+      const r = Math.sin(phr) * (1 + 0.35 * Math.sin(5 * tr));
+      const x = r * Math.cos(tr) * 12;
+      const y = (Math.cos(phr) * 10) - (0.35 * Math.sin(5 * tr) * Math.sin(phr) * 4);
+      const z = r * Math.sin(tr) * 12;
+      const xr = x * Math.cos(A) - z * Math.sin(A);
+      const zr = x * Math.sin(A) + z * Math.cos(A) + 25;
+      const ooz = 1 / zr;
+      const xp = Math.floor(w / 2 + 23 * ooz * xr);
+      const yp = Math.floor(h / 2 - 11 * ooz * y);
+      const L = Math.cos(phr) * Math.cos(tr) * Math.sin(A) - Math.cos(A) * Math.sin(phr);
+      if (xp >= 0 && xp < w && yp >= 0 && yp < h) {
+        const idx = xp + yp * w;
+        if (ooz > zb[idx]) {
+          zb[idx] = ooz;
+          out[idx] = c[Math.max(0, Math.min(11, Math.floor((L + 1) * 5.5)))];
+          col[idx] = ph < 105 ? '#ff4d94' : '#e60039';
+        }
+      }
+    }
+  }
+  for (let sy = 8; sy < 15; sy++) {
+    const xp = Math.floor(w / 2 + Math.sin(sy * 0.3 + A) * 1.5);
+    const yp = Math.floor(h / 2 + sy - 2);
+    if (xp >= 0 && xp < w && yp >= 0 && yp < h) {
+      const idx = xp + yp * w;
+      out[idx] = '|';
+      col[idx] = '#2ecc71';
+    }
+  }
+  let s = '';
+  for (let i = 0; i < h; i++) {
+    for (let j = 0; j < w; j++) {
+      const idx = j + i * w;
+      s += col[idx] ? `<span style="color:${col[idx]}">${out[idx]}</span>` : ' ';
+    }
+    s += '\n';
+  }
+  p.innerHTML = s;
+  A += 0.08;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
